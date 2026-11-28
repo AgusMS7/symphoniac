@@ -7,7 +7,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.MountableFile;
@@ -33,8 +33,10 @@ abstract class AbstractPostgresIntegrationTest {
     private static final String SCHEMA_PATH = "/docker-entrypoint-initdb.d/01-schema.sql";
     private static final String SEED_PATH = "/docker-entrypoint-initdb.d/02-seed.sql";
 
+    // El ciclo de vida lo administra la extensión JUnit de Testcontainers.
+    @SuppressWarnings("resource")
     @Container
-    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:17")
+    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17")
             .withDatabaseName("symphoniac")
             .withCopyFileToContainer(
                     MountableFile.forHostPath(resolveDbFile("schema.sql")),
