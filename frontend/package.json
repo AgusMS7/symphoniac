@@ -5,6 +5,9 @@
   "license": "MIT",
   "author": "Agustín Matías Sandoval",
   "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
