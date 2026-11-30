@@ -83,10 +83,13 @@ promesa de producción.
 
 ## Deploy
 
-- **Sin URL pública todavía.** El deploy Render + Neon + Vercel está planificado
-  y se verifica en la Fase 9. Ver [deployment.md](deployment.md).
-- **Límites de planes free.** Cold start, suspensión por inactividad y
-  conexiones acotadas; no hay keep-warm.
+- **Demo live con planes free.** Front en
+  https://symphoniac-demo.vercel.app (Vercel) y API en
+  https://symphoniac-api.onrender.com (Render) sobre Neon PostgreSQL 17. Sin
+  auth ni checkout. Ver [deployment.md](deployment.md).
+- **Límites de planes free.** Cold start de hasta ~60 s, suspensión por
+  inactividad y conexiones acotadas; el frontend cae al snapshot estático a los
+  8 s. No hay keep-warm.
 - **CORS y URLs absolutas.** Al separar frontend y backend, hay que configurar
   origen permitido y `VITE_API_URL`/`VITE_IMAGES_URL` en build.
 - **Sin observabilidad de producción.** No hay métricas, tracing ni alertas.

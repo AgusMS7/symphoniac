@@ -1,7 +1,7 @@
 # Tests
 
 La suite cubre backend, frontend y flujo E2E. Los números vigentes son 22 tests
-de backend, 89 de frontend y 9 E2E: 120 en total. Este documento explica qué
+de backend, 98 de frontend y 9 E2E: 129 en total. Este documento explica qué
 cubre cada capa, cómo correrla y qué queda afuera.
 
 ## Resumen
@@ -9,7 +9,7 @@ cubre cada capa, cómo correrla y qué queda afuera.
 | Capa | Herramienta | Cantidad | Qué valida |
 |---|---|---|---|
 | Backend | JUnit + Mockito + MockMvc + Testcontainers | 22 | Contrato REST, persistencia real, validación y demo 405 |
-| Frontend | Vitest + Testing Library + jsdom | 89 | Servicios, overlay, storage, componentes y fallback |
+| Frontend | Vitest + Testing Library + jsdom | 98 | Servicios, overlay, storage, componentes y fallback |
 | E2E | Playwright (Chromium) | 9 | Catálogo, admin, detalle, carrito, favoritos, reset y fallback |
 
 ## Backend
@@ -128,7 +128,7 @@ El job E2E depende de backend y frontend. El PR debe quedar verde en los tres.
 - Solo se prueba Chromium; no hay Safari/Firefox ni viewport mobile.
 - No hay pruebas de carga, estrés ni concurrencia.
 - No hay tests de autenticación porque no existe auth.
-- No hay smoke test del deploy real; se verifica en Fase 9.
+- No hay smoke test automatizado del deploy real; la demo se verifica manualmente.
 - No hay contrato OpenAPI ni tests de contrato entre frontend y backend.
 - Algunos controllers y servicios no tienen unit tests propios; se cubren por
   integración.

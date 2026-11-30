@@ -1,6 +1,6 @@
 # Resolución de problemas
 
-Tabla de fallas frecuentes en local y en el deploy planificado. Antes de tocar
+Tabla de fallas frecuentes en local y en el deploy. Antes de tocar
 datos, recordá que `docker compose down -v` borra el volumen `pgdata` y los
 uploads.
 

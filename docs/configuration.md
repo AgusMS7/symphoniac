@@ -2,7 +2,7 @@
 
 Symphoniac se levanta con Docker Compose o en modo híbrido con Node y Java en el
 host. Este documento cubre requisitos, perfiles, variables, resolución
-build-time/runtime y secretos. El deploy planificado está en
+build-time/runtime y secretos. El deploy live está documentado en
 [deployment.md](deployment.md).
 
 ## Requisitos
@@ -108,8 +108,9 @@ Abre `http://localhost:8081`. El esquema y el seed se aplican cuando el volumen
 
 ### Deploy
 
-Render + Neon + Vercel. Es un estado planificado, no verificado; ver
-[deployment.md](deployment.md).
+Render + Neon + Vercel. Demo live verificada el 2026-11-30: front
+https://symphoniac-demo.vercel.app y API https://symphoniac-api.onrender.com.
+Ver [deployment.md](deployment.md).
 
 ## Inicialización de la base
 

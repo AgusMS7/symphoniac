@@ -1,17 +1,18 @@
 # Symphoniac
 
 > Catálogo de instrumentos con búsqueda, filtros y panel de administración, con
-> API REST y PostgreSQL. React 19 + Spring Boot 3.5, en un monorepo que se
+> API REST y PostgreSQL. React 19 + Spring Boot 4.2, en un monorepo que se
 > levanta con Docker.
 
 [![CI](https://github.com/AgusMS7/symphoniac/actions/workflows/ci.yml/badge.svg)](https://github.com/AgusMS7/symphoniac/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
-**[Ver código](https://github.com/AgusMS7/symphoniac)** · **[Contáctame](mailto:agustin.matias.sandoval@gmail.com)**
+**[Ver demo](https://symphoniac-demo.vercel.app)** · **[Ver código](https://github.com/AgusMS7/symphoniac)** · **[Contáctame](mailto:agustin.matias.sandoval@gmail.com)**
 
-Demo de solo lectura, sin registro. 129 tests y CI en tres jobs.
+Demo de solo lectura, sin registro: el backend es de solo lectura y el panel
+guarda los cambios en el navegador. 129 tests y CI en tres jobs.
 
-React 19 · TypeScript · Spring Boot 3.5 · PostgreSQL 17 · Docker
+React 19 · TypeScript · Spring Boot 4.2 · PostgreSQL 17 · Docker
 
 ![Vista del catálogo de Symphoniac](docs/screenshots/home.png)
 
@@ -96,11 +97,11 @@ siguen en segundo plano cada 15 segundos.
 | Capa | Tecnología | Rol |
 |---|---|---|
 | Frontend | React 19 + TypeScript 5.9 + Vite 7 | SPA con rutas lazy, Tailwind v4 y shadcn/ui |
-| Backend | Java 17 + Spring Boot 3.5.16 | API REST, JPA, validación, uploads |
+| Backend | Java 17 + Spring Boot 4.2.0 | API REST, JPA, validación, uploads |
 | Datos | PostgreSQL 17 | 5 tablas; esquema y seed reproducibles |
 | Orquestación | Docker Compose | db + backend + frontend + Nginx |
 | Tests | JUnit + Vitest + Playwright | 22 backend + 98 frontend + 9 E2E |
-| Deploy | Render + Neon + Vercel | Planificado; ver [despliegue](docs/deployment.md) |
+| Deploy | Render + Neon + Vercel | Demo live: [front](https://symphoniac-demo.vercel.app) + [API](https://symphoniac-api.onrender.com); ver [despliegue](docs/deployment.md) |
 
 ```text
 navegador -> nginx (frontend:8080) -> /api/* -> backend:3001 -> PostgreSQL:5432
@@ -186,7 +187,10 @@ Detalle de tests, cobertura y política anti-flaky en [tests](docs/testing.md).
 - Sin checkout ni pagos; carrito y favoritos son locales.
 - Pedidos: API disponible, sin flujo de compra en el frontend.
 - Imágenes de seed: stock libre, no productos reales; precios ficticios.
-- Deploy público: planificado; todavía no hay URL pública.
+- Deploy público: demo live en [symphoniac-demo.vercel.app](https://symphoniac-demo.vercel.app)
+  (Vercel) con API en [symphoniac-api.onrender.com](https://symphoniac-api.onrender.com)
+  (Render) y Neon PostgreSQL 17. El backend de Render puede tardar hasta ~60 s en
+  despertar; el frontend usa un snapshot estático a los 8 s.
 - Búsqueda, filtro, orden y paginación se resuelven en el cliente.
 
 El detalle completo está en [límites conocidos](docs/known-limitations.md).
