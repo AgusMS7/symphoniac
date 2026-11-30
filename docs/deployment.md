@@ -1,13 +1,13 @@
 # Despliegue
 
-> **Estado: planificado.** Este documento describe el deploy previsto para la
-> Fase 9 del proyecto. No hay URL pública verificada todavía y nada de lo que
-> sigue debe leerse como un hecho consumado. La verificación real, con URLs y
-> resultados, se agrega al cerrar esa fase.
+> **Estado: live.** La demo está publicada y verificada el 2026-11-30. Front en
+> https://symphoniac-demo.vercel.app (Vercel) y API en
+> https://symphoniac-api.onrender.com (Render, perfil `demo`) sobre Neon
+> PostgreSQL 17. Lo que sigue describe el deploy en uso y sus límites.
 
 ## Objetivo
 
-Publicar una demo de solo lectura con tres servicios:
+La demo publicada de solo lectura usa tres servicios:
 
 | Pieza | Plataforma | Rol |
 |---|---|---|
@@ -16,22 +16,20 @@ Publicar una demo de solo lectura con tres servicios:
 | Frontend | Vercel (Vite) | SPA estática |
 
 El frontend queda en un dominio distinto del backend, así que CORS y las URLs
-absolutas de API e imágenes son parte central del plan.
+absolutas de API e imágenes son parte central de la configuración.
 
 ## Neon
 
-Plan:
+Configuración en uso:
 
-1. Crear un proyecto y una base `symphoniac`.
-2. Aplicar `backend/db/schema.sql` y `backend/db/seed.sql` con el SQL editor o
-   `psql`. El backend usa `ddl-auto=validate` y no crea tablas.
-3. Usar la cadena de conexión con `sslmode=require`.
-4. Para runtime con pooling, usar la cadena pooled de Neon y verificar el límite
-   de conexiones del plan.
-5. Guardar `DB_URL`, `DB_USER` y `DB_PASSWORD` como variables del backend, nunca
-   en el repo.
+1. Proyecto con base `symphoniac` en PostgreSQL 17.
+2. `backend/db/schema.sql` y `backend/db/seed.sql` aplicados. El backend usa
+   `ddl-auto=validate` y no crea tablas.
+3. Conexión pooled (`-pooler`) con `sslmode=require`.
+4. `DB_URL`, `DB_USER` y `DB_PASSWORD` como variables del backend, nunca en el
+   repo.
 
-Caveats a verificar en Fase 9:
+Límites observados:
 
 - El plan free suspende la base por inactividad; el primer acceso puede tardar.
 - La cadena directa y la pooled no son intercambiables sin probar.
@@ -40,23 +38,25 @@ Caveats a verificar en Fase 9:
 
 ## Render
 
-Plan:
+Configuración en uso:
 
-1. Crear un Web Service desde el repositorio, con `backend/Dockerfile`.
-2. Configurar `DB_URL`, `DB_USER`, `DB_PASSWORD`, `PORT`,
-   `CORS_ALLOWED_ORIGINS`, `UPLOAD_DIR` y `SPRING_PROFILES_ACTIVE=demo`.
+1. Web Service Docker desde el repositorio, con root `backend` y
+   `backend/Dockerfile`.
+2. Variables: `DB_URL`, `DB_USER`, `DB_PASSWORD`, `CORS_ALLOWED_ORIGINS`,
+   `UPLOAD_DIR`, `SPRING_PROFILES_ACTIVE=demo` y `JAVA_OPTS`. No se fija `PORT`:
+   Render lo inyecta.
 3. Health check: `GET /api/instrumentos` (200).
-4. Verificar que el contenedor arranque con el esquema ya aplicado en Neon.
+4. El contenedor arranca con el esquema ya aplicado en Neon.
 
-Caveats:
+Límites observados:
 
 - El plan free duerme el servicio; el cold start es aceptado y no se usa
   keep-warm.
 - El filesystem es efímero: un upload se pierde en un redeploy. La demo ya
   deshabilita la subida, así que no es un requisito funcional; si se quisiera
   persistir, haría falta un disco o almacenamiento externo.
-- El contenedor corre como usuario no root y escucha en `PORT`.
-- Revisar memoria y tiempo de build del plan free.
+- El contenedor corre como usuario no root y escucha en el `PORT` inyectado.
+- La memoria y el tiempo de build del plan free están acotados.
 
 ## Cold start, snapshot y logs
 
@@ -79,13 +79,13 @@ Logs esperables en la consola del navegador:
 
 ## Vercel
 
-Plan:
+Configuración en uso:
 
-1. Importar el repo y configurar el root en `frontend`.
+1. Proyecto importado desde el repo con root en `frontend`.
 2. Framework: Vite. Build: `npm run build`. Output: `dist`.
 3. Variables de entorno de build:
-   - `VITE_API_URL=https://<backend>/api`
-   - `VITE_IMAGES_URL=https://<backend>/images`
+   - `VITE_API_URL=https://symphoniac-api.onrender.com/api`
+   - `VITE_IMAGES_URL=https://symphoniac-api.onrender.com/images`
    - `VITE_DEMO=true`
 4. El rewrite de SPA ya está versionado en `frontend/vercel.json` para que
    `/productos`, `/admin` y `/instrumento/:id` no devuelvan 404 al refrescar:
@@ -96,9 +96,9 @@ Plan:
 }
 ```
 
-5. Redeployar después de cambiar cualquier `VITE_*`: se hornean en el bundle.
+5. Cada cambio de una `VITE_*` exige redeploy: se hornean en el bundle.
 
-Caveats:
+Límites observados:
 
 - Sin rewrite, un refresh en una ruta interna devuelve 404.
 - `VITE_DEMO=true` es lo que activa el overlay local; si falta, la demo intenta
@@ -107,11 +107,11 @@ Caveats:
 
 ## CORS
 
-`CORS_ALLOWED_ORIGINS` del backend debe incluir el origen exacto de Vercel
-(por ejemplo, `https://<proyecto>.vercel.app`) y, si se agrega un dominio propio,
-también ese. `WebConfig` habilita credenciales, así que no se puede usar `*`.
-El origen de preview de Vercel cambia por deploy; si se prueba una preview, hay
-que agregarla o usar el dominio estable.
+`CORS_ALLOWED_ORIGINS` del backend incluye el origen exacto de Vercel
+(`https://symphoniac-demo.vercel.app`) y, si se agrega un dominio propio, también
+ese. `WebConfig` habilita credenciales, así que no se puede usar `*`. El origen
+de preview de Vercel cambia por deploy; si se prueba una preview, hay que
+agregarla o usar el dominio estable.
 
 ## Límites de los planes free
 
@@ -121,7 +121,7 @@ que agregarla o usar el dominio estable.
 | Render free | Suspensión por inactividad, CPU/memoria acotadas | Cold start; sin keep-warm |
 | Vercel Hobby | Builds y bandwidth acotados | Suficiente para una demo de portfolio |
 
-Los valores exactos se confirman en Fase 9. No se promete disponibilidad ni
+Los valores exactos dependen del plan vigente. No se promete disponibilidad ni
 rendimiento de producción.
 
 ## Rollback
@@ -133,20 +133,22 @@ rendimiento de producción.
 - Después de un rollback, verificar health, `GET /api/instrumentos` (30),
   `/images/<archivo>` (200), CORS y refresh de una ruta interna.
 
-## Checklist de Fase 9
+## Checklist de verificación
 
-- [ ] Neon creado; `schema.sql` y `seed.sql` aplicados.
-- [ ] Backend en Render con variables y perfil `demo`.
-- [ ] `GET https://<backend>/api/instrumentos` responde 200 con 30.
-- [ ] `GET https://<backend>/images/acoustic-guitar.jpg` responde 200.
-- [ ] Frontend en Vercel con `VITE_*` absolutas y `VITE_DEMO=true`.
-- [ ] CORS permite el origen de Vercel.
-- [ ] Refresh de `/productos` y `/admin` no da 404.
-- [ ] Escritura directa a la API responde 405.
-- [ ] Chip "Demo" visible y cambios guardados en `localStorage`.
-- [ ] URL pública agregada al README y a la ficha del proyecto.
-- [ ] Capturas o smoke test del deploy real.
+- [x] Neon creado; `schema.sql` y `seed.sql` aplicados.
+- [x] Backend en Render con variables y perfil `demo`.
+- [x] `GET https://symphoniac-api.onrender.com/api/instrumentos` responde 200 con 30.
+- [x] `GET https://symphoniac-api.onrender.com/images/acoustic-guitar.jpg` responde 200.
+- [x] Frontend en Vercel con `VITE_*` absolutas y `VITE_DEMO=true`.
+- [x] CORS permite el origen de Vercel.
+- [x] Refresh de `/productos` y `/admin` no da 404.
+- [x] Escritura directa a la API responde 405.
+- [x] Chip "Demo" visible y cambios guardados en `localStorage`.
+- [x] URL pública agregada al README y a la ficha del proyecto.
+- [x] Verificación manual del deploy real (2026-11-30): front 200; API 200 con 30
+  instrumentos y 5 categorías; `POST` 405.
 
-Hasta que este checklist esté verificado, el README no debe incluir un link de
-demo. Ver [configuration.md](configuration.md) para las variables y
+La demo está publicada; el checklist combina la verificación del 2026-11-30
+(front, API y `POST` 405) con la del 2026-11-27 (imágenes, CORS y rutas SPA). Ver
+[configuration.md](configuration.md) para las variables y
 [troubleshooting.md](troubleshooting.md) para los errores esperables.

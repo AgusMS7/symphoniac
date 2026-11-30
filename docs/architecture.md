@@ -190,7 +190,7 @@ sobre `/api/**` con 405 y `application-demo.properties` deshabilita la subida
 - La paginación existe en el backend, pero el catálogo actual filtra, ordena y
   pagina en el cliente.
 - Faltan migraciones formales, autenticación y un flujo de compra.
-- `docs/deployment.md` describe el deploy planificado, no uno verificado.
+- `docs/deployment.md` describe el deploy live y sus límites.
 
 Ver también [configuration.md](configuration.md),
 [testing.md](testing.md) y [known-limitations.md](known-limitations.md).
